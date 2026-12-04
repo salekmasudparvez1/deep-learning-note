@@ -155,11 +155,11 @@ export function QuestionsPanel() {
     <section className="section questions-page">
       <div className="section-head questions-heading">
         <div>
-          <span className="eyebrow">Knowledge library</span>
-          <h1>Interview questions</h1>
-          <p>Click any question to open its answer, review it, or update its progress. Build your personal knowledge base one question at a time.</p>
+          <span className="eyebrow">Your study desk</span>
+          <h1>Read, review, remember.</h1>
+          <p>Open a chapter, read at your own pace, and mark the ideas you want to revisit.</p>
         </div>
-        <button className="btn primary" onClick={openCreate}>＋ New question</button>
+        <button className="btn primary" onClick={openCreate}>+ Add chapter</button>
       </div>
 
       <div className="question-toolbar card">
@@ -171,6 +171,7 @@ export function QuestionsPanel() {
         <label><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="not-started">Not started</option><option value="reviewing">Reviewing</option><option value="learned">Learned</option></select></label>
         <label><span>Difficulty</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="all">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
       </div>
+      {!loading && <div className="question-summary"><span>{filteredQuestions.length} {filteredQuestions.length === 1 ? "chapter" : "chapters"}</span><span>Choose a chapter to begin reading</span></div>}
 
       {error && <p className="error">{error}</p>}
       {loading ? <div className="card empty-state"><p>Loading your question bank...</p></div> : filteredQuestions.length === 0 ? (
@@ -178,8 +179,9 @@ export function QuestionsPanel() {
       ) : (
         <div className="question-grid">
           {filteredQuestions.map((item) => (
-            <button className="question-card" key={item.id} onClick={() => openQuestion(item)}>
+            <button className="question-card" key={item.id} onClick={() => openQuestion(item)} aria-label={`Read ${item.question}`}>
               <div className="question-card-top"><span className={`difficulty difficulty-${item.difficulty.toLowerCase()}`}>{item.difficulty}</span><span className={`status status-${item.status}`}>{statusLabels[item.status]}</span></div>
+              <span className="chapter-label">Chapter {String(filteredQuestions.indexOf(item) + 1).padStart(2, "0")}</span>
               <h2>{item.question}</h2>
               <p className="answer-preview">{item.answer || "No answer added yet. Click to add one."}</p>
               <div className="question-card-bottom"><span>{item.category || "Uncategorized"}{item.topic ? ` · ${item.topic}` : ""}</span><span className="open-link">Read answer →</span></div>

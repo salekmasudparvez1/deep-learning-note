@@ -50,9 +50,8 @@ export function UsersTable({
               <td>
                 {user.email !== adminEmail && (
                   <button
-                    className="btn danger"
+                    className="btn danger table-action"
                     onClick={() => onDelete(user.id)}
-                    style={{ padding: "6px 12px", fontSize: "12px" }}
                   >
                     Delete
                   </button>

@@ -5,6 +5,31 @@ const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const key =
   process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
 
+function connectionErrorMessage(error: unknown) {
+  const cause =
+    error && typeof error === "object" && "cause" in error
+      ? error.cause
+      : undefined;
+  const code =
+    cause && typeof cause === "object" && "code" in cause
+      ? cause.code
+      : undefined;
+
+  if (code === "ENOTFOUND" || code === "EAI_AGAIN") {
+    let host = "the configured host";
+    try {
+      host = new URL(url ?? "").hostname;
+    } catch {
+      // The missing or malformed URL is reported by the configuration check.
+    }
+    return `Supabase host "${host}" could not be resolved. Verify SUPABASE_URL and that the Supabase project is active.`;
+  }
+
+  return `Supabase connection failed: ${
+    error instanceof Error ? error.message : "Network error"
+  }`;
+}
+
 export class DatabaseError extends Error {
   constructor(
     message: string,
@@ -49,12 +74,7 @@ export async function db<T>(path: string, init: RequestInit = {}): Promise<T> {
       cache: "no-store",
     });
   } catch (error) {
-    throw new DatabaseError(
-      `Supabase connection failed: ${
-        error instanceof Error ? error.message : "Network error"
-      }`,
-      503,
-    );
+    throw new DatabaseError(connectionErrorMessage(error), 503);
   }
 
   if (
