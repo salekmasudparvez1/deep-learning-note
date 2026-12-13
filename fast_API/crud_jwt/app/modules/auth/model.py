@@ -1,8 +1,12 @@
-
 from sqlalchemy import Boolean, String, Integer
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column,relationship
+from typing import TYPE_CHECKING
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.modules.todos.model import Todos
+
 
 
 class Users(Base):
@@ -48,9 +52,17 @@ class Users(Base):
         default=True,
         nullable=False
     )
+    phone_number: Mapped[str] = mapped_column(
+        String(20),
+        nullable=True
+    )
 
     role: Mapped[str] = mapped_column(
         String(20),
         default="user",
         nullable=False
+    )
+    todos: Mapped[list["Todos"]] = relationship(
+        "Todos",
+        back_populates="user",
     )
